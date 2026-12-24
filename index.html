@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سما چنى</title>
+<meta name="claude:search" content="صفحة مفاجأة رومانسية بالعربي تُفتح بباسورد. فيها نجوم بترسم قلب وبلالين وتورتة بشمع على سما ليلية.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0d0a26;color:#fff4ec;font-family:Tajawal,'Geeza Pro',sans-serif}
+body{background:radial-gradient(120% 80% at 50% 110%,#8a2f66,#2b1553 45%,#0d0a26)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+section{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:18px;overflow-y:auto;text-align:center;padding:calc(34px + env(safe-area-inset-top)) 22px calc(34px + env(safe-area-inset-bottom))}
+section.on{display:flex;animation:in .9s both}
+section>:first-child{margin-top:auto}section>:last-child{margin-bottom:auto}
+@keyframes in{from{opacity:0;transform:scale(.96)}}
+h1{font-family:'Aref Ruqaa','Geeza Pro',serif;font-size:2.3rem;line-height:1.6;text-shadow:0 0 22px #ff9ec4aa}
+p{font-size:1.15rem;line-height:1.9;max-width:34ch}
+button,input{font:700 1.1rem Tajawal,'Geeza Pro',sans-serif;border:0;border-radius:40px;padding:13px 30px}
+button{background:#ffd27a;color:#3a1745;box-shadow:0 0 24px #ffd27a66;cursor:pointer}
+button.ghost{background:none;color:#fff4ec;border:1px solid #fff6;box-shadow:none}
+input{width:220px;text-align:center;background:#fff;color:#2b1553;letter-spacing:6px}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(12px)}75%{transform:translateX(-12px)}}
+.moon{width:96px;height:96px;border-radius:50%;box-shadow:-22px 14px 0 0 #ffe29a;transform:translate(16px,-12px);filter:drop-shadow(0 0 18px #ffe29a);flex:none}
+svg{width:min(92vw,380px);flex:none;overflow:visible;direction:ltr}
+.st{font-size:30px;fill:#ffffff38;cursor:pointer;text-anchor:middle;dominant-baseline:central}
+.st.next{fill:#fff;animation:tw 1s infinite alternate}@keyframes tw{to{opacity:.35}}
+.st.lit{fill:#ffd27a;filter:drop-shadow(0 0 7px #ffd27a)}
+#shape{fill:#ff4f8b;fill-opacity:0;stroke:#ffd27a;stroke-width:2;stroke-dasharray:1100;stroke-dashoffset:1100;transition:2s}
+.done #shape{stroke-dashoffset:0;fill-opacity:.4}
+.done{animation:beat 1.2s infinite}@keyframes beat{15%{transform:scale(1.05)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,360px)}
+.env{background:#fff4ec;color:#3a1745;border-radius:14px;padding:22px 8px;box-shadow:inset 0 -26px 0 #f6d6e4}
+#note{min-height:90px;color:#ffd9e8}
+#hold{width:170px;height:170px;border-radius:50%;font-size:80px;padding:0;color:#fff;background:conic-gradient(#ff4f8b var(--p,0%),#ffffff1f 0);user-select:none;-webkit-user-select:none;touch-action:none;flex:none}
+#letter{white-space:pre-line;min-height:15em}
+.bal{background:none;box-shadow:none;font-size:64px;padding:4px;animation:fl 1.6s infinite alternate}.bal:nth-child(even){animation-delay:-.8s}@keyframes fl{to{translate:0 -12px}}
+#candles{display:flex;gap:18px;direction:ltr;margin-bottom:-22px}.candle{width:14px;height:56px;padding:0;border-radius:4px;position:relative;box-shadow:none;background:repeating-linear-gradient(45deg,#ff6fa5 0 6px,#fff 6px 12px)}
+.candle::before{content:"🔥";position:absolute;bottom:100%;left:-6px;font-size:24px}.candle:disabled::before{content:""}.cake{font-size:130px;line-height:1.1}
+ul{list-style:none;width:min(100%,360px);flex:none}li{background:#fff4ec;color:#3a1745;border-radius:12px;padding:10px;margin:8px 0;font-weight:700;border:2px dashed #e0457e}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<section class="on" id="s0">
+ <div class="moon"></div>
+ <h1>في سما معمولة<br>ليكي إنتي بس</h1>
+ <p>اكتبي الباسورد عشان تفتحيها</p>
+ <input id="pw" type="tel" maxlength="4" placeholder="••••" aria-label="الباسورد">
+ <button onclick="login()">افتحي السما</button>
+ <p id="err" role="alert"></p>
+</section>
+
+<section id="s1">
+ <h1>نوّري نجومنا يا چنى</h1>
+ <p id="count">دوسي على النجمة اللي بتلمع</p>
+ <svg id="sky" viewBox="0 0 320 290"><polygon id="shape"/></svg>
+ <p id="line" aria-live="polite"></p>
+ <button id="b1" hidden onclick="go(3)">لسه في مفاجآت</button>
+</section>
+
+<section id="s3">
+ <h1>حطي صباعك على القلب<br>وماتشيليهوش</h1>
+ <button id="hold" aria-label="اضغطي مطولًا">♥</button>
+ <p id="hp">عايز أوريكي قد إيه بحبك</p>
+</section>
+
+<section id="s5">
+ <h1>كل بلونة فيها هدية</h1>
+ <div class="grid" id="bal"></div>
+ <p id="bm" aria-live="polite">فرقعيهم كلهم</p>
+ <button id="b5" hidden onclick="go(6)">فاضل التورتة</button>
+</section>
+
+<section id="s6">
+ <h1>اتمني أمنية<br>وطفي الشمع</h1>
+ <div id="candles"></div>
+ <div class="cake">🎂</div>
+ <p id="wish">دوسي على كل شمعة</p>
+ <button id="b6" hidden onclick="finish()">آخر مفاجأة ♥</button>
+</section>
+
+<section id="s7">
+ <h1>أحلى چنى في الدنيا ♥</h1>
+ <p>صوري الشاشة وابعتيهالي في الشات، وأنا هبعتلك كل دول.</p>
+ <ul id="wallet"></ul>
+ <p>دوسي في أي حتة في السما</p>
+ <button class="ghost" onclick="location.reload()">من الأول تاني</button>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+let ac;
+function ding(f){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.9)}catch(e){}}
+function go(n){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='s'+n));$('s'+n).scrollTop=0}
+function login(){const i=$('pw');const v=i.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ if(v=='1603'){ding(660);i.blur();go(1);burst(innerWidth/2,innerHeight/2,90)}
+ else{$('err').textContent='الباسورد مش صح، جربي تاني';i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake')}}
+$('pw').onkeydown=e=>{if(e.key=='Enter')login()};
+
+const pts=[[160,85],[195,40],[250,35],[295,80],[275,155],[160,265],[45,155],[25,80],[70,35],[125,40]];
+const lines=['من ساعة ما عرفتك وأيامي بقت أحلى','ضحكتك بتصلّح أي يوم وحش','بحب طريقتك وإنتي بتحكيلي أي حاجة','إنتي قمر في كل حالاتك','إنتي أول حد عايز أحكيله','معاكي بحس إني في بيتي','فرحتك عندي بالدنيا','شكرًا إنك في حياتي','عايز أعمل معاكي ذكريات كتير أوي','ولو الزمن رجع، هختارك تاني'];
+const NS='http://www.w3.org/2000/svg';
+$('shape').setAttribute('points',pts.join(' '));
+let k=0;
+const stars=pts.map(([x,y],i)=>{const s=document.createElementNS(NS,'text');s.setAttribute('x',x);s.setAttribute('y',y);s.setAttribute('class','st'+(i?'':' next'));s.textContent='★';
+ s.onclick=()=>{if(i!=k)return;s.setAttribute('class','st lit');ding(440+i*55);const r=s.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,18);
+  $('line').textContent=lines[i];$('count').textContent=(++k)+' من 10';
+  if(k<10)stars[k].classList.add('next');else{$('sky').classList.add('done');$('b1').hidden=false}};
+ $('sky').appendChild(s);return s});
+
+let p=0,h=0,tm;
+const hb=$('hold');
+function tick(){p=Math.max(0,Math.min(100,p+(h?1.4:-2)));hb.style.setProperty('--p',p+'%');hb.style.transform=`scale(${1+p/350})`;
+ $('hp').textContent=p?(p<35?'شوية كمان…':p<70?'أكتر من كده بكتير…':'استني، العداد هيبوظ…'):'عايز أوريكي قد إيه بحبك';
+ if(p>=100){clearInterval(tm);tm=0;ding(880);burst(innerWidth/2,innerHeight/2,200);$('hp').textContent='مالوش آخر ♥';hb.disabled=true;setTimeout(()=>go(5),1600)}
+ else if(!p&&!h){clearInterval(tm);tm=0}}
+hb.onpointerdown=()=>{h=1;tm=tm||setInterval(tick,40)};
+hb.onpointerup=hb.onpointercancel=hb.onpointerleave=()=>h=0;
+hb.oncontextmenu=e=>e.preventDefault();
+
+const got=[];
+let popped=0;
+['ريكورد بصوتي ليكي','أغنية أهديهالك','سيلفي ليكي مخصوص','رسالة أقولك فيها أحلى حاجة فيكي']
+.forEach((g,i)=>{const b=document.createElement('button');b.className='bal';b.textContent='🎈';b.setAttribute('aria-label','بلونة');
+ b.onclick=()=>{b.disabled=true;b.textContent='💝';got.push(g);$('bm').textContent=g;ding(520+i*70);const r=b.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,45);if(++popped==4)$('b5').hidden=false};$('bal').appendChild(b)});
+let out=0;
+for(let i=0;i<5;i++){const b=document.createElement('button');b.className='candle';b.setAttribute('aria-label','شمعة');
+ b.onclick=()=>{b.disabled=true;ding(600+i*60);if(++out==5){$('wish').textContent='أمنيتك وصلت للنجوم ✨';$('b6').hidden=false;burst(innerWidth/2,innerHeight/3,150)}};$('candles').appendChild(b)}
+function finish(){got.push('وقلبي كله ليكي ♥');
+ got.forEach(g=>{const l=document.createElement('li');l.textContent=g;$('wallet').appendChild(l)});
+ go(7);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>ding(f),i*180));let n=0;const t=setInterval(()=>{burst(Math.random()*innerWidth,Math.random()*innerHeight*.7,60);if(++n>16)clearInterval(t)},300)}
+addEventListener('pointerdown',e=>{if($('s7').classList.contains('on'))burst(e.clientX,e.clientY,50)});
+
+const c=$('c'),x=c.getContext('2d');let W,H,bg=[],fx=[],sh=null;
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);bg=Array.from({length:130},()=>[Math.random()*W,Math.random()*H,Math.random()*1.6+.3,Math.random()*6])}
+addEventListener('resize',size);size();
+function burst(a,b,m){const col=['#ffd27a','#ff6fa5','#fff','#b69cff'];for(let i=0;i<m;i++){const g=Math.random()*6.28,v=Math.random()*5+1;fx.push({x:a,y:b,u:Math.cos(g)*v,v:Math.sin(g)*v,l:1,c:col[i%4],h:i%3==0})}}
+function draw(t){x.clearRect(0,0,W,H);x.fillStyle='#fff';
+ for(const [a,b,r,o] of bg){x.globalAlpha=.35+.35*Math.sin(t/700+o);x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+ if(!sh&&Math.random()<.006)sh={x:Math.random()*W+100,y:Math.random()*H/3,l:1};
+ if(sh){x.globalAlpha=sh.l;x.strokeStyle='#fff';x.beginPath();x.moveTo(sh.x,sh.y);x.lineTo(sh.x+60,sh.y-30);x.stroke();sh.x-=9;sh.y+=4.5;if((sh.l-=.02)<=0)sh=null}
+ fx=fx.filter(q=>q.l>0);
+ for(const q of fx){q.x+=q.u;q.y+=q.v;q.v+=.06;q.u*=.98;q.l-=.013;x.globalAlpha=Math.max(q.l,0);x.fillStyle=q.c;x.font='16px serif';if(q.h)x.fillText('♥',q.x,q.y);else x.fillRect(q.x,q.y,3,3)}
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
